@@ -1,0 +1,12 @@
+# Java
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Build
+target/
+out/
+bin/
