@@ -19,3 +19,4 @@ Minimal OOAD deliverable for the HRMS Data Security subsystem.
 
 - Employee Database Management
 - Employee Self-Service Portal
+- Succession Planning
