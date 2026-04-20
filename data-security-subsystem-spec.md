@@ -29,6 +29,11 @@ For a **minimal but strong** implementation, integrate the Data Security subsyst
 - Succession Planning handles sensitive leadership and performance-related data, so it should reuse security instead of creating its own rules.
 - The simplest approach is to let Succession Planning call the existing authorization, encryption, and audit services.
 
+### Can it also integrate with HR Analytics & Reporting?
+- Yes, and this should be treated as a reporting-side consumer of security.
+- HR Analytics should not bypass security just because it works with charts or aggregated reports.
+- The simplest approach is to let HR Analytics call authorization before dashboard/report access, mask sensitive values before display/export, and write audit logs for reporting actions.
+
 ---
 
 ## 2. What we should actually implement
@@ -153,6 +158,21 @@ Use them like this:
 - Check whether HR/admin users can view or update succession records
 - Encrypt confidential notes about successor readiness or development plans
 - Log every read/update action on succession records
+
+### F. HR Analytics & Reporting integration approach
+
+Do **not** add a separate analytics security subsystem.
+
+Let the HR Analytics subsystem reuse:
+
+1. `IAuthorizationService`
+2. `IEncryptionService`
+3. `IAuditService`
+
+Use them like this:
+- Check whether HR analysts or HR managers can view analytics dashboards
+- Mask confidential values before rendering charts, tables, or export files
+- Log dashboard views and report exports for traceability
 
 ---
 
@@ -287,6 +307,11 @@ To keep the subsystem believable but manageable, implement only these use cases:
 - Calls `IEncryptionService.encrypt()/decrypt()`
 - Calls `IAuditService.logAccess()`
 - Uses `ISuccessionPlanRepository` for protected succession records
+
+### With HR Analytics & Reporting
+- Calls `IAuthorizationService.authorize()`
+- Calls `IEncryptionService.mask()`
+- Calls `IAuditService.logAccess()`
 
 ---
 
