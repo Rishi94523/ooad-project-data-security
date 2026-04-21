@@ -10,3 +10,8 @@
 target/
 out/
 bin/
+
+# Local DB runtime artifacts
+hrms.db
+hrms-database-1.0-SNAPSHOT-all*.jar
+!libs/hrms-database-all.jar

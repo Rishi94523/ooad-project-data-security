@@ -1,5 +1,6 @@
 package com.hrms.app;
 
+import com.hrms.integration.db.DatabaseIntegration;
 import com.hrms.security.interfaces.IAuditService;
 import com.hrms.security.interfaces.IAuthenticationService;
 import com.hrms.security.interfaces.IAuthorizationService;
@@ -25,6 +26,7 @@ import com.hrms.security.service.AuthenticationServiceImpl;
 import com.hrms.security.service.AuthorizationServiceImpl;
 import com.hrms.security.service.EncryptionServiceImpl;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,6 +37,7 @@ public class SecuritySubsystemContext {
     private final IAuthorizationService authorizationService;
     private final IEncryptionService encryptionService;
     private final IAuditService auditService;
+    private final String runtimeMode;
     private final SecurityDemoFacade demoFacade;
 
     public SecuritySubsystemContext(
@@ -42,16 +45,23 @@ public class SecuritySubsystemContext {
             IAuthorizationService authorizationService,
             IEncryptionService encryptionService,
             IAuditService auditService,
+            String runtimeMode,
             SecurityDemoFacade demoFacade) {
         this.authenticationService = authenticationService;
         this.authorizationService = authorizationService;
         this.encryptionService = encryptionService;
         this.auditService = auditService;
+        this.runtimeMode = runtimeMode;
         this.demoFacade = demoFacade;
     }
 
     public static SecuritySubsystemContext createDefault() {
-        IEncryptionService encryptionService = new EncryptionServiceImpl();
+        DatabaseIntegration databaseIntegration =
+                DatabaseIntegration.tryCreate(Path.of("libs", "hrms-database-all.jar"));
+
+        IEncryptionService encryptionService = databaseIntegration.isActive()
+                ? databaseIntegration.getEncryptionService()
+                : new EncryptionServiceImpl();
 
         IUserCredentialRepository credentialRepository = new InMemoryUserCredentialRepository(List.of(
                 new UserCredential("U-1001", "employee1", AuthenticationServiceImpl.hashPassword("pass123"), "ACTIVE"),
@@ -106,12 +116,18 @@ public class SecuritySubsystemContext {
                 new AuditEntry("U-2001", "SECURITY_SYSTEM", "INITIALIZE", "SUCCESS", LocalDateTime.now().minusMinutes(15))
         ));
 
-        IAuthenticationService authenticationService =
-                new AuthenticationServiceImpl(credentialRepository, userRoleRepository);
-        IAuthorizationService authorizationService = new AuthorizationServiceImpl(permissionRepository);
-        IAuditService auditService = new AuditServiceImpl(auditLogRepository);
+        IAuthenticationService authenticationService = databaseIntegration.isActive()
+                ? databaseIntegration.getAuthenticationService()
+                : new AuthenticationServiceImpl(credentialRepository, userRoleRepository);
+        IAuthorizationService authorizationService = databaseIntegration.isActive()
+                ? databaseIntegration.getAuthorizationService()
+                : new AuthorizationServiceImpl(permissionRepository);
+        IAuditService auditService = databaseIntegration.isActive()
+                ? databaseIntegration.getAuditService()
+                : new AuditServiceImpl(auditLogRepository);
 
         SecurityDemoFacade demoFacade = new SecurityDemoFacade(
+                databaseIntegration,
                 authenticationService,
                 authorizationService,
                 encryptionService,
@@ -125,6 +141,7 @@ public class SecuritySubsystemContext {
                 authorizationService,
                 encryptionService,
                 auditService,
+                databaseIntegration.getStatusMessage(),
                 demoFacade
         );
     }
@@ -143,6 +160,10 @@ public class SecuritySubsystemContext {
 
     public IAuditService getAuditService() {
         return auditService;
+    }
+
+    public String getRuntimeMode() {
+        return runtimeMode;
     }
 
     public SecurityDemoFacade getDemoFacade() {

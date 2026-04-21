@@ -11,6 +11,7 @@ This repository is meant to be shared with other subsystem teams so they can clo
 - Simple in-memory implementations so the subsystem can run as a demo
 - A Java Swing dashboard that demonstrates the integration flow
 - A short subsystem design/specification document
+- A live integration path to the DB team's packaged JAR
 
 ## Integrated subsystems
 
@@ -55,6 +56,8 @@ This security subsystem is organized to integrate with these subsystems:
   - service implementations
 - `com.hrms.security.model`
   - shared models used by contracts
+- `com.hrms.integration.db`
+  - adapters that connect this subsystem to the DB team's JAR
 
 ## Integration guide for other teams
 
@@ -132,6 +135,16 @@ The demo includes buttons to simulate:
 - Succession Planning access
 - HR Analytics dashboard access
 
+When `libs/hrms-database-all.jar` is present, the app now prefers the DB team's real implementations for:
+- authentication
+- authorization
+- encryption
+- audit logging
+- HR analytics employee queries
+- succession pool access
+
+If the JAR is missing or fails to initialize, the app falls back to in-memory demo mode.
+
 ## Run locally
 
 ### Option 1: Compile with `javac`
@@ -141,13 +154,36 @@ From PowerShell in the project root:
 ```powershell
 New-Item -ItemType Directory -Force out | Out-Null
 $files = Get-ChildItem -Recurse .\src\main\java -Filter *.java | ForEach-Object { $_.FullName }
-javac -d out $files
-java -cp out com.hrms.app.HrmsSecurityApplication
+javac -cp .\libs\hrms-database-all.jar -d out $files
+java -cp "out;.\libs\hrms-database-all.jar" com.hrms.app.HrmsSecurityApplication
 ```
 
 ### Option 2: Use the Maven file in your IDE
 
 A `pom.xml` is included so teammates can import this repo into IntelliJ or Eclipse as a Maven project.
+
+## DB JAR integration
+
+The DB team's JAR is currently expected at:
+
+- `libs/hrms-database-all.jar`
+
+This project integrates against these JAR-provided packages:
+
+- `com.hrms.db.facade.HRMSDatabaseFacade`
+- `com.hrms.db.factory.RepositoryFactory`
+- `com.hrms.db.repositories.security.*`
+- `com.hrms.db.repositories.hranalytics.EmployeeService`
+- `com.hrms.db.repositories.succession.ISuccessionPoolRepository`
+
+The app uses those through adapters in `com.hrms.integration.db`, so your subsystem interfaces remain stable even when the backing implementation comes from the external DB module.
+
+When this JAR is present and initializes successfully:
+- the app creates/uses a local `hrms.db` SQLite file at runtime
+- the demo switches to `DB_JAR` mode automatically
+- the current login simulation uses the smoke-test credentials exposed by the DB module:
+  - username: `smoke.emp001@example.com`
+  - password: `SMOKE_TOKEN_001`
 
 ## Important note
 

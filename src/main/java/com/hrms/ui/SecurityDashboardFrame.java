@@ -26,12 +26,14 @@ import java.util.List;
 
 public class SecurityDashboardFrame extends JFrame {
     private final SecurityDemoFacade demoFacade;
+    private final String runtimeMode;
     private final JTextArea outputArea = new JTextArea();
     private final DefaultTableModel auditTableModel = new DefaultTableModel(
             new Object[]{"User", "Resource", "Action", "Status", "Timestamp"}, 0);
 
     public SecurityDashboardFrame(SecuritySubsystemContext context) {
         this.demoFacade = context.getDemoFacade();
+        this.runtimeMode = context.getRuntimeMode();
 
         setTitle("HRMS Data Security Subsystem");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -53,7 +55,8 @@ public class SecurityDashboardFrame extends JFrame {
         title.setFont(new Font("Segoe UI", Font.BOLD, 24));
 
         JLabel subtitle = new JLabel(
-                "Runnable Java demo for subsystem integration with Employee DB, Self-Service, Succession Planning, and HR Analytics",
+                "Runnable Java demo for subsystem integration with Employee DB, Self-Service, Succession Planning, and HR Analytics | "
+                        + runtimeMode,
                 SwingConstants.LEFT
         );
         subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 13));
@@ -98,7 +101,7 @@ public class SecurityDashboardFrame extends JFrame {
         outputArea.setLineWrap(true);
         outputArea.setWrapStyleWord(true);
         outputArea.setFont(new Font("Consolas", Font.PLAIN, 13));
-        outputArea.setText("Run any integration simulation to see how the subsystem behaves.");
+        outputArea.setText("Run any integration simulation to see how the subsystem behaves.\nMode: " + runtimeMode);
         panel.add(new JScrollPane(outputArea), BorderLayout.SOUTH);
         return panel;
     }
