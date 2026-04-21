@@ -1,5 +1,6 @@
 package com.hrms.app;
 
+import com.hrms.app.bootstrap.SecurityRuntimeModule;
 import com.hrms.integration.db.DatabaseIntegration;
 import com.hrms.security.interfaces.IAuditService;
 import com.hrms.security.interfaces.IAuthenticationService;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 public class SecurityDemoFacade {
+    private final SecurityRuntimeModule runtimeModule;
     private final DatabaseIntegration databaseIntegration;
     private final IAuthenticationService authenticationService;
     private final IAuthorizationService authorizationService;
@@ -27,21 +29,15 @@ public class SecurityDemoFacade {
     private final IEmployeeSecureDataRepository employeeSecureDataRepository;
     private final ISuccessionPlanRepository successionPlanRepository;
 
-    public SecurityDemoFacade(
-            DatabaseIntegration databaseIntegration,
-            IAuthenticationService authenticationService,
-            IAuthorizationService authorizationService,
-            IEncryptionService encryptionService,
-            IAuditService auditService,
-            IEmployeeSecureDataRepository employeeSecureDataRepository,
-            ISuccessionPlanRepository successionPlanRepository) {
-        this.databaseIntegration = databaseIntegration;
-        this.authenticationService = authenticationService;
-        this.authorizationService = authorizationService;
-        this.encryptionService = encryptionService;
-        this.auditService = auditService;
-        this.employeeSecureDataRepository = employeeSecureDataRepository;
-        this.successionPlanRepository = successionPlanRepository;
+    public SecurityDemoFacade(SecurityRuntimeModule runtimeModule) {
+        this.runtimeModule = runtimeModule;
+        this.databaseIntegration = runtimeModule.getDatabaseIntegration();
+        this.authenticationService = runtimeModule.getAuthenticationService();
+        this.authorizationService = runtimeModule.getAuthorizationService();
+        this.encryptionService = runtimeModule.getEncryptionService();
+        this.auditService = runtimeModule.getAuditService();
+        this.employeeSecureDataRepository = runtimeModule.getEmployeeSecureDataRepository();
+        this.successionPlanRepository = runtimeModule.getSuccessionPlanRepository();
     }
 
     public String simulateSelfServiceLogin() {

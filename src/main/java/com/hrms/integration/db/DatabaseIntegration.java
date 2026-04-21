@@ -67,7 +67,7 @@ public class DatabaseIntegration {
         }
     }
 
-    private static DatabaseIntegration unavailable(String statusMessage) {
+    public static DatabaseIntegration unavailable(String statusMessage) {
         return new DatabaseIntegration(false, statusMessage, null, null, null, null, null, null);
     }
 

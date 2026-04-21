@@ -122,6 +122,32 @@ Typical flow:
 - The `DB` team can implement repository interfaces against the real database.
 - Other subsystem teams should call the security service interfaces rather than creating their own security logic.
 
+## Design quality
+
+The internal implementation now demonstrates common OOAD patterns and principles without changing the published subsystem interfaces:
+
+- `Adapter`
+  - `com.hrms.integration.db.*` adapts the DB team's JAR services into this subsystem's own interfaces
+- `Abstract Factory / Factory Method`
+  - `com.hrms.app.bootstrap.SecurityModuleFactory`
+  - `DbJarSecurityModuleFactory`
+  - `InMemorySecurityModuleFactory`
+- `Facade`
+  - `SecurityDemoFacade` acts as the controller/facade for UI-triggered subsystem flows
+- `Protected Variations / Indirection`
+  - `SecurityModuleFactoryProvider` shields the app from concrete runtime bootstrapping choices
+
+GRASP / SOLID improvements:
+
+- `Single Responsibility`
+  - `SecuritySubsystemContext` now focuses on holding assembled dependencies instead of building everything inline
+- `Open/Closed`
+  - new runtime sources can be added by introducing another `SecurityModuleFactory`
+- `Dependency Inversion`
+  - UI and app flow still depend on service interfaces, not DB JAR concrete classes
+- `High Cohesion`
+  - demo data creation, runtime assembly, DB adaptation, and UI flow are separated into focused classes
+
 ## Runnable demo
 
 This repo includes a small Java Swing application to demonstrate the subsystem and show how integrations should behave.
